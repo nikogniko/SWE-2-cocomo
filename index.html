@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8" />
+    <title>COCOMO Калькулятор</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        background: #6441a5; /* fallback for old browsers */
+        background: -webkit-linear-gradient(to right, #2a0845, #6441a5);
+        background: linear-gradient(to right, #2a0845, #6441a5);
+
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+      }
+      .container {
+        background: #fff;
+        padding: 20px 30px;
+        border-radius: 12px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        width: 350px;
+      }
+      .cover {
+        width: 95%;
+      }
+      h2 {
+        text-align: center;
+        margin-bottom: 20px;
+      }
+      label {
+        display: block;
+        margin-top: 10px;
+        font-weight: bold;
+      }
+      input,
+      select,
+      button {
+        width: 100%;
+        padding: 8px;
+        margin-top: 5px;
+        border-radius: 6px;
+        border: 1px solid #ccc;
+        font-size: 14px;
+      }
+      button {
+        margin-top: 15px;
+        background: #6340a4;
+        color: #fff;
+        border: none;
+        cursor: pointer;
+      }
+      button:hover {
+        background: #3f1c67;
+      }
+      .result {
+        margin-top: 20px;
+        padding: 15px;
+        background: #f2ebff;
+        border-radius: 8px;
+        font-size: 14px;
+      }
+      .result h3 {
+        margin-top: 0;
+      }
+      .result span {
+        font-weight: bold;
+      }
+      .result p:last-child {
+        margin-bottom: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h2>COCOMO Калькулятор</h2>
+
+      <div class="cover">
+        <label for="size">Розмір проекту (KLOC):</label>
+        <input type="number" id="size" min="1" placeholder="Введіть SIZE" />
+      </div>
+
+      <label for="type">Тип проекту:</label>
+      <select id="type">
+        <option value="organic">Органічний</option>
+        <option value="semidetached">Напівнезалежний</option>
+        <option value="embedded">Вбудований</option>
+      </select>
+
+      <button onclick="calculate()">Розрахувати</button>
+
+      <div class="result" id="result"></div>
+    </div>
+
+    <script>
+      const coefficients = {
+        organic: { a: 2.4, b: 1.05, c: 2.5, d: 0.38 },
+        semidetached: { a: 3.0, b: 1.12, c: 2.5, d: 0.35 },
+        embedded: { a: 3.6, b: 1.2, c: 2.5, d: 0.32 },
+      };
+
+      document.getElementsByClassName("result")[0].style.display = "none";
+
+      function calculate() {
+        const size = parseFloat(document.getElementById("size").value);
+        const type = document.getElementById("type").value;
+        if (isNaN(size) || size <= 0) {
+          alert("Будь ласка, введіть коректний SIZE.");
+          return;
+        }
+
+        const { a, b, c, d } = coefficients[type];
+        const pm = a * Math.pow(size, b);
+        const tm = c * Math.pow(pm, d);
+        const ss = pm / tm;
+        const p = size / pm;
+
+        document.getElementsByClassName("result")[0].style.display = "block";
+        document.getElementById("result").innerHTML = `
+        <h3>Результати розрахунку</h3>
+        <p>Трудомісткість (PM): <span>${pm.toFixed(2)}</span> люд./міс.</p>
+        <p>Час розробки (TM): <span>${tm.toFixed(2)}</span> міс.</p>
+        <p>Середня чисельність персоналу (SS): <span>${ss.toFixed(
+          0
+        )}</span> ос.</p>
+        <p>Продуктивність (P): <span>${p.toFixed(2)}</span> KLOC/PM</p>
+      `;
+      }
+    </script>
+  </body>
+</html>
